@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Vault — Finance Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fraunces:ital,wght@0,300;0,700;1,300;1,700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- PHONE SHELL (desktop wraps in phone frame) -->
+<div class="phone-shell">
+  <div class="phone-notch"></div>
+  <div class="app-container" id="app">
+
+    <!-- ══════ ONBOARDING ══════ -->
+    <div class="screen active" id="screen-onboarding">
+      <div class="onboard-bg">
+        <div class="ob-orb ob1"></div>
+        <div class="ob-orb ob2"></div>
+        <div class="ob-orb ob3"></div>
+      </div>
+      <div class="onboard-content">
+        <div class="ob-logo">
+          <span class="logo-icon">◈</span>
+          <span class="logo-text">vault</span>
+        </div>
+        <h1 class="ob-title">Your money,<br/><em>finally clear.</em></h1>
+        <p class="ob-sub">Bank sync, smart categorisation, monthly budgets, and insights — all in one place.</p>
+        <div class="ob-features">
+          <div class="ob-feat"><span>🏦</span> Bank Sync via Plaid</div>
+          <div class="ob-feat"><span>🏷️</span> Auto Categorisation</div>
+          <div class="ob-feat"><span>📊</span> Spending Insights</div>
+        </div>
+        <button class="btn-ob" id="obConnectBtn">Connect Your Bank →</button>
+        <button class="btn-ob-ghost" id="obDemoBtn">Try Demo Mode</button>
+      </div>
+    </div>
+
+    <!-- ══════ BANK CONNECT ══════ -->
+    <div class="screen" id="screen-bank">
+      <div class="screen-header">
+        <button class="back-btn" data-screen="onboarding">←</button>
+        <span class="screen-title">Connect Bank</span>
+        <span></span>
+      </div>
+      <div class="bank-body">
+        <p class="bank-subtitle">Choose your bank to securely connect via Plaid</p>
+        <div class="bank-search">
+          <span class="bs-icon">⌕</span>
+          <input type="text" placeholder="Search your bank…" id="bankSearch" class="bank-search-input"/>
+        </div>
+        <div class="bank-list" id="bankList"></div>
+        <div class="plaid-badge">🔒 Secured by Plaid · Bank-level 256-bit encryption</div>
+      </div>
+    </div>
+
+    <!-- ══════ BANK SYNCING ══════ -->
+    <div class="screen" id="screen-syncing">
+      <div class="sync-content">
+        <div class="sync-animation">
+          <div class="sync-ring r1"></div>
+          <div class="sync-ring r2"></div>
+          <div class="sync-ring r3"></div>
+          <div class="sync-icon">◈</div>
+        </div>
+        <h2 class="sync-title" id="syncTitle">Connecting to Bank…</h2>
+        <p class="sync-sub" id="syncSub">Establishing secure connection</p>
+        <div class="sync-steps" id="syncSteps"></div>
+        <div class="sync-bar-track"><div class="sync-bar-fill" id="syncBar"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════ MAIN APP ══════ -->
+    <div class="screen" id="screen-main">
+
+      <!-- TOP BAR -->
+      <div class="app-topbar">
+        <div class="topbar-left">
+          <div class="user-av">SH</div>
+          <div>
+            <div class="user-greeting" id="greeting">Good morning</div>
+            <div class="user-name">Sherlock Holmes</div>
+          </div>
+        </div>
+        <button class="notif-btn" id="notifBtn">
+          🔔
+          <span class="notif-dot"></span>
+        </button>
+      </div>
+
+      <!-- TABS -->
+      <div class="main-tabs" id="mainTabs">
+        <button class="mtab active" data-tab="home">Home</button>
+        <button class="mtab" data-tab="transactions">Txns</button>
+        <button class="mtab" data-tab="budget">Budget</button>
+        <button class="mtab" data-tab="insights">Insights</button>
+      </div>
+
+      <!-- TAB CONTENT -->
+      <div class="tab-content" id="tabContent">
+
+        <!-- HOME TAB -->
+        <div class="tab-panel active" id="tab-home">
+          <!-- NET WORTH CARD -->
+          <div class="net-worth-card">
+            <div class="nw-label">Total Balance</div>
+            <div class="nw-amount" id="totalBalance">₹0</div>
+            <div class="nw-change" id="balanceChange">
+              <span class="change-arrow up">↑</span> <span id="changeAmt">₹2,340</span> this month
+            </div>
+            <div class="accounts-row" id="accountsRow"></div>
+          </div>
+
+          <!-- QUICK STATS -->
+          <div class="quick-stats">
+            <div class="qs-card income">
+              <div class="qs-icon">↓</div>
+              <div class="qs-label">Income</div>
+              <div class="qs-val" id="monthIncome">₹0</div>
+            </div>
+            <div class="qs-card expense">
+              <div class="qs-icon">↑</div>
+              <div class="qs-label">Expenses</div>
+              <div class="qs-val" id="monthExpense">₹0</div>
+            </div>
+            <div class="qs-card savings">
+              <div class="qs-icon">◎</div>
+              <div class="qs-label">Saved</div>
+              <div class="qs-val" id="monthSaved">₹0</div>
+            </div>
+          </div>
+
+          <!-- SPENDING CHART -->
+          <div class="section-card">
+            <div class="sc-header">
+              <span class="sc-title">Spending Trend</span>
+              <div class="period-toggle">
+                <button class="ptab active" data-period="week">W</button>
+                <button class="ptab" data-period="month">M</button>
+                <button class="ptab" data-period="year">Y</button>
+              </div>
+            </div>
+            <canvas id="spendingChart" height="160"></canvas>
+          </div>
+
+          <!-- RECENT TRANSACTIONS -->
+          <div class="section-card">
+            <div class="sc-header">
+              <span class="sc-title">Recent</span>
+              <button class="sc-link" data-tab="transactions">See all →</button>
+            </div>
+            <div class="txn-list" id="recentTxns"></div>
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS TAB -->
+        <div class="tab-panel" id="tab-transactions">
+          <div class="txn-toolbar">
+            <div class="txn-search-wrap">
+              <span>⌕</span>
+              <input type="text" class="txn-search" placeholder="Search transactions…" id="txnSearch"/>
+            </div>
+            <button class="filter-chip active" data-filter="all">All</button>
+            <button class="filter-chip" data-filter="income">Income</button>
+            <button class="filter-chip" data-filter="expense">Expense</button>
+          </div>
+          <div class="txn-grouped" id="txnGrouped"></div>
+          <button class="fab" id="addTxnBtn">+</button>
+        </div>
+
+        <!-- BUDGET TAB -->
+        <div class="tab-panel" id="tab-budget">
+          <div class="budget-header-row">
+            <div>
+              <div class="budget-month" id="budgetMonth"></div>
+              <div class="budget-overall" id="budgetOverall"></div>
+            </div>
+            <button class="btn-add-budget" id="addBudgetBtn">+ Add</button>
+          </div>
+          <!-- Budget donut -->
+          <div class="budget-donut-wrap">
+            <canvas id="budgetDonut" width="200" height="200"></canvas>
+            <div class="donut-center">
+              <div class="dc-spent" id="dcSpent">₹0</div>
+              <div class="dc-label">of budget</div>
+              <div class="dc-total" id="dcTotal">₹0</div>
+            </div>
+          </div>
+          <div class="budget-categories" id="budgetCategories"></div>
+        </div>
+
+        <!-- INSIGHTS TAB -->
+        <div class="tab-panel" id="tab-insights">
+          <div class="insights-list" id="insightsList"></div>
+          <!-- Category breakdown -->
+          <div class="section-card" style="margin-top:0">
+            <div class="sc-header"><span class="sc-title">Spending by Category</span></div>
+            <canvas id="categoryChart" height="220"></canvas>
+          </div>
+          <!-- Top merchants -->
+          <div class="section-card">
+            <div class="sc-header"><span class="sc-title">Top Merchants</span></div>
+            <div class="merchants-list" id="merchantsList"></div>
+          </div>
+        </div>
+
+      </div><!-- /tab-content -->
+
+      <!-- BOTTOM NAV -->
+      <nav class="bottom-nav">
+        <button class="bn-item active" data-tab="home">
+          <span class="bn-icon">◈</span>
+          <span class="bn-label">Home</span>
+        </button>
+        <button class="bn-item" data-tab="transactions">
+          <span class="bn-icon">⇄</span>
+          <span class="bn-label">Transactions</span>
+        </button>
+        <button class="bn-item" data-tab="budget">
+          <span class="bn-icon">◎</span>
+          <span class="bn-label">Budget</span>
+        </button>
+        <button class="bn-item" data-tab="insights">
+          <span class="bn-icon">◬</span>
+          <span class="bn-label">Insights</span>
+        </button>
+      </nav>
+
+    </div><!-- /screen-main -->
+
+  </div><!-- /app-container -->
+  <div class="phone-home-bar"></div>
+</div><!-- /phone-shell -->
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal-overlay" id="addTxnModal">
+  <div class="bottom-sheet">
+    <div class="bs-handle"></div>
+    <div class="bs-header">
+      <h3>Add Transaction</h3>
+      <button class="bs-close" id="closeAddTxn">✕</button>
+    </div>
+
+    <div class="txn-type-toggle">
+      <button class="ttt active" data-type="expense" id="typeExpense">Expense</button>
+      <button class="ttt" data-type="income" id="typeIncome">Income</button>
+    </div>
+
+    <div class="amount-input-wrap">
+      <span class="amt-currency">₹</span>
+      <input type="number" class="amt-input" id="txnAmount" placeholder="0"/>
+    </div>
+
+    <div class="bs-form">
+      <div class="bs-field">
+        <label>Description</label>
+        <input type="text" class="bs-input" id="txnDesc" placeholder="e.g. Zomato order"/>
+      </div>
+      <div class="bs-field">
+        <label>Category</label>
+        <select class="bs-input" id="txnCategory">
+          <option value="Food & Dining">🍔 Food & Dining</option>
+          <option value="Transport">🚗 Transport</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Entertainment">🎬 Entertainment</option>
+          <option value="Health">💊 Health</option>
+          <option value="Bills & Utilities">⚡ Bills & Utilities</option>
+          <option value="Salary">💼 Salary</option>
+          <option value="Investments">📈 Investments</option>
+          <option value="Other">📦 Other</option>
+        </select>
+      </div>
+      <div class="bs-field">
+        <label>Date</label>
+        <input type="date" class="bs-input" id="txnDate"/>
+      </div>
+      <div class="bs-field">
+        <label>Account</label>
+        <select class="bs-input" id="txnAccount">
+          <option>HDFC Savings</option>
+          <option>ICICI Current</option>
+          <option>Cash</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-save-txn" id="saveTxnBtn">Save Transaction</button>
+  </div>
+</div>
+
+<!-- ADD BUDGET MODAL -->
+<div class="modal-overlay" id="addBudgetModal">
+  <div class="bottom-sheet">
+    <div class="bs-handle"></div>
+    <div class="bs-header">
+      <h3>Set Budget</h3>
+      <button class="bs-close" id="closeAddBudget">✕</button>
+    </div>
+    <div class="bs-form">
+      <div class="bs-field">
+        <label>Category</label>
+        <select class="bs-input" id="budgetCat">
+          <option>Food & Dining</option>
+          <option>Transport</option>
+          <option>Shopping</option>
+          <option>Entertainment</option>
+          <option>Health</option>
+          <option>Bills & Utilities</option>
+        </select>
+      </div>
+      <div class="bs-field">
+        <label>Monthly Limit (₹)</label>
+        <input type="number" class="bs-input" id="budgetLimit" placeholder="5000"/>
+      </div>
+    </div>
+    <button class="btn-save-txn" id="saveBudgetBtn">Set Budget</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
